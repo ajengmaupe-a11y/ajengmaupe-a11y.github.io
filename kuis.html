@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Web Developer</title>
+
+  <style>
+    /* ===== DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    /* ===== KOTAK UTAMA ===== */
+    .wadah {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .kembali {
+      color: #1e40af;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 15px 0 10px;
+      color: #1e293b;
+    }
+
+    /* ===== PROGRESS ===== */
+    .progres {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .bar-luar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+
+    .bar-dalam {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.3s;          /* animasi bar bertambah */
+    }
+
+    /* ===== PERTANYAAN & PILIHAN ===== */
+    .pertanyaan {
+      font-size: 20px;
+      color: #1e293b;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .pilihan {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 16px;
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .pilihan:hover {
+      border-color: #38bdf8;
+    }
+
+    /* Warna setelah dijawab */
+    .pilihan.benar {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+
+    .pilihan.salah {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .pilihan:disabled {
+      cursor: default;
+    }
+
+    /* ===== TOMBOL LANJUT ===== */
+    .tombol {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #1e40af;
+      color: white;
+      cursor: pointer;
+    }
+
+    .sembunyi {
+      display: none;                   /* untuk menyembunyikan elemen */
+    }
+
+    /* ===== HASIL AKHIR ===== */
+    .hasil {
+      text-align: center;
+    }
+
+    .hasil .skor {
+      font-size: 60px;
+      font-weight: bold;
+      color: #1e40af;
+      margin: 20px 0 10px;
+    }
+
+    .hasil p {
+      color: #475569;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wadah">
+    <a href="index.html" class="kembali">← Kembali ke Portofolio</a>
+    <h1>🧠 Kuis Web Developer</h1>
+
+    <!-- ===== LAYAR KUIS ===== -->
+    <div id="layarKuis">
+      <p class="progres" id="progres"></p>
+      <div class="bar-luar">
+        <div class="bar-dalam" id="bar"></div>
+      </div>
+
+      <p class="pertanyaan" id="pertanyaan"></p>
+      <div id="daftarPilihan"></div>
+
+      <button class="tombol sembunyi" id="tombolLanjut" onclick="lanjut()">Lanjut →</button>
+    </div>
+
+    <!-- ===== LAYAR HASIL (awalnya disembunyikan) ===== -->
+    <div class="hasil sembunyi" id="layarHasil">
+      <div class="skor" id="skorAkhir"></div>
+      <p id="pesanAkhir"></p>
+      <button class="tombol" onclick="mulaiUlang()">Main Lagi 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 1. DATA SOAL =====
+    // Array berisi object. Setiap object = 1 soal.
+    // "jawaban" = nomor urut pilihan yang benar (dimulai dari 0!)
+    const semuaSoal = [
+      {
+        soal: "HTML adalah singkatan dari...",
+        pilihan: [
+          "Hyper Text Markup Language",
+          "High Tech Modern Language",
+          "Home Tool Markup Language",
+          "Hyperlink Text Making Language"
+        ],
+        jawaban: 0
+      },
+      {
+        soal: "Bahasa apa yang dipakai untuk mengatur tampilan (warna, ukuran, posisi) website?",
+        pilihan: ["HTML", "CSS", "JavaScript", "Python"],
+        jawaban: 1
+      },
+      {
+        soal: "Tag HTML untuk membuat link adalah...",
+        pilihan: ["<link>", "<href>", "<a>", "<url>"],
+        jawaban: 2
+      },
+      {
+        soal: "Di JavaScript, kata kunci untuk membuat variabel yang nilainya bisa diubah adalah...",
+        pilihan: ["const", "var", "let", "Jawaban b dan c benar"],
+        jawaban: 3
+      },
+      {
+        soal: "Error 404 artinya...",
+        pilihan: [
+          "Internet terputus",
+          "Halaman atau file tidak ditemukan",
+          "Kode JavaScript salah",
+          "Server sedang penuh"
+        ],
+        jawaban: 1
+      },
+      {
+        soal: "Properti CSS untuk menyusun elemen ke samping dengan mudah adalah...",
+        pilihan: ["display: flex", "position: side", "align: row", "float: center"],
+        jawaban: 0
+      },
+      {
+        soal: "Fungsi JavaScript untuk menambah item ke akhir array adalah...",
+        pilihan: ["add()", "insert()", "push()", "append()"],
+        jawaban: 2
+      },
+      {
+        soal: "Tempat menyimpan data di browser agar tidak hilang saat halaman ditutup adalah...",
+        pilihan: ["console.log", "localStorage", "document", "alert"],
+        jawaban: 1
+      }
+    ];
+
+    // ===== 2. VARIABEL PENYIMPAN STATUS =====
+    let nomorSoal = 0;   // soal yang sedang tampil (mulai dari 0)
+    let skor = 0;        // jumlah jawaban benar
+
+    // Ambil elemen dari HTML
+    const layarKuis = document.getElementById("layarKuis");
+    const layarHasil = document.getElementById("layarHasil");
+    const teksProgres = document.getElementById("progres");
+    const bar = document.getElementById("bar");
+    const teksPertanyaan = document.getElementById("pertanyaan");
+    const daftarPilihan = document.getElementById("daftarPilihan");
+    const tombolLanjut = document.getElementById("tombolLanjut");
+
+    // ===== 3. TAMPILKAN SATU SOAL =====
+    function tampilkanSoal() {
+      const soalSekarang = semuaSoal[nomorSoal];
+
+      // Progres: "Soal 1 dari 8" + panjang bar
+      teksProgres.textContent = "Soal " + (nomorSoal + 1) + " dari " + semuaSoal.length;
+      bar.style.width = (nomorSoal / semuaSoal.length) * 100 + "%";
+
+      teksPertanyaan.textContent = soalSekarang.soal;
+
+      // Kosongkan pilihan lama, lalu buat tombol pilihan baru
+      daftarPilihan.innerHTML = "";
+      tombolLanjut.classList.add("sembunyi");
+
+      soalSekarang.pilihan.forEach(function (teksPilihan, indeks) {
+        const tombol = document.createElement("button");
+        tombol.className = "pilihan";
+        // Huruf a, b, c, d di depan pilihan
+        tombol.textContent = "abcd"[indeks] + ". " + teksPilihan;
+        tombol.onclick = function () {
+          periksaJawaban(indeks);
+        };
+        daftarPilihan.appendChild(tombol);
+      });
+    }
+
+    // ===== 4. PERIKSA JAWABAN =====
+    function periksaJawaban(pilihanUser) {
+      const jawabanBenar = semuaSoal[nomorSoal].jawaban;
+      const semuaTombol = daftarPilihan.querySelectorAll(".pilihan");
+
+      // Tambah skor kalau benar
+      if (pilihanUser === jawabanBenar) {
+        skor++;   // sama dengan: skor = skor + 1
+      }
+
+      // Warnai tombol & kunci semua tombol supaya tidak bisa diklik lagi
+      semuaTombol.forEach(function (tombol, indeks) {
+        tombol.disabled = true;
+
+        if (indeks === jawabanBenar) {
+          tombol.classList.add("benar");         // selalu tunjukkan yang benar
+        } else if (indeks === pilihanUser) {
+          tombol.classList.add("salah");         // tandai pilihan user yang salah
+        }
+      });
+
+      // Ubah teks tombol di soal terakhir
+      if (nomorSoal === semuaSoal.length - 1) {
+        tombolLanjut.textContent = "Lihat Hasil 🏆";
+      } else {
+        tombolLanjut.textContent = "Lanjut →";
+      }
+      tombolLanjut.classList.remove("sembunyi");
+    }
+
+    // ===== 5. PINDAH KE SOAL BERIKUTNYA =====
+    function lanjut() {
+      nomorSoal++;
+
+      if (nomorSoal < semuaSoal.length) {
+        tampilkanSoal();
+      } else {
+        tampilkanHasil();
+      }
+    }
+
+    // ===== 6. TAMPILKAN HASIL AKHIR =====
+    function tampilkanHasil() {
+      layarKuis.classList.add("sembunyi");
+      layarHasil.classList.remove("sembunyi");
+
+      document.getElementById("skorAkhir").textContent = skor + "/" + semuaSoal.length;
+
+      // Pesan berbeda sesuai persentase skor
+      const persen = (skor / semuaSoal.length) * 100;
+      let pesan;
+
+      if (persen === 100) {
+        pesan = "Sempurna! Kamu calon web developer hebat! 🚀";
+      } else if (persen >= 70) {
+        pesan = "Bagus sekali! Sedikit lagi sempurna. 💪";
+      } else if (persen >= 40) {
+        pesan = "Lumayan! Terus belajar ya. 📚";
+      } else {
+        pesan = "Jangan menyerah, coba lagi! 🔥";
+      }
+
+      document.getElementById("pesanAkhir").textContent = pesan;
+    }
+
+    // ===== 7. MAIN LAGI =====
+    function mulaiUlang() {
+      nomorSoal = 0;
+      skor = 0;
+      layarHasil.classList.add("sembunyi");
+      layarKuis.classList.remove("sembunyi");
+      tampilkanSoal();
+    }
+
+    // ===== 8. MULAI SAAT HALAMAN DIBUKA =====
+    tampilkanSoal();
+  </script>
+
+</body>
+</html>
