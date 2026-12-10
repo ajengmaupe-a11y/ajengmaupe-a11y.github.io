@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+
+  <style>
+    /* ===== DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    /* ===== KOTAK UTAMA ===== */
+    .wadah {
+      width: 100%;
+      max-width: 450px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .kembali {
+      color: #1e40af;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 15px 0 20px;
+      color: #1e293b;
+    }
+
+    /* ===== FORM INPUT ===== */
+    .form-tambah {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .form-tambah input {
+      flex: 1;                         /* input mengisi sisa ruang */
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .form-tambah input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    .form-tambah button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #1e40af;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* ===== DAFTAR TUGAS ===== */
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+
+    li input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    li span {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    /* Tugas yang sudah selesai: dicoret dan dibuat abu-abu */
+    li.selesai span {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .tombol-hapus {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ===== INFO BAWAH ===== */
+    .info {
+      margin-top: 15px;
+      color: #64748b;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wadah">
+    <a href="index.html" class="kembali">← Kembali ke Portofolio</a>
+    <h1>📝 To-Do List</h1>
+
+    <!-- Form untuk menambah tugas -->
+    <form class="form-tambah" id="formTambah">
+      <input type="text" id="inputTugas" placeholder="Tulis tugas baru...">
+      <button type="submit">Tambah</button>
+    </form>
+
+    <!-- Daftar tugas akan diisi oleh JavaScript -->
+    <ul id="daftarTugas"></ul>
+
+    <p class="info" id="info"></p>
+  </div>
+
+  <script>
+    // ===== 1. AMBIL ELEMEN DARI HTML =====
+    const form = document.getElementById("formTambah");
+    const inputTugas = document.getElementById("inputTugas");
+    const daftarTugas = document.getElementById("daftarTugas");
+    const info = document.getElementById("info");
+
+    // ===== 2. DATA TUGAS =====
+    // Setiap tugas adalah object: { teks: "Belajar CSS", selesai: false }
+    // Ambil data yang tersimpan sebelumnya (kalau ada) dari localStorage
+    let semuaTugas = JSON.parse(localStorage.getItem("tugas")) || [];
+
+    // ===== 3. SIMPAN DATA =====
+    // localStorage = penyimpanan di browser, data tetap ada walau halaman ditutup
+    function simpan() {
+      localStorage.setItem("tugas", JSON.stringify(semuaTugas));
+    }
+
+    // ===== 4. TAMPILKAN SEMUA TUGAS KE LAYAR =====
+    function tampilkan() {
+      daftarTugas.innerHTML = "";  // kosongkan daftar dulu
+
+      // Ulangi untuk setiap tugas di dalam array
+      semuaTugas.forEach(function (tugas, nomor) {
+        // Buat elemen <li> baru
+        const li = document.createElement("li");
+        if (tugas.selesai) {
+          li.classList.add("selesai");
+        }
+
+        // Checkbox untuk menandai selesai
+        const centang = document.createElement("input");
+        centang.type = "checkbox";
+        centang.checked = tugas.selesai;
+        centang.onclick = function () {
+          ubahStatus(nomor);
+        };
+
+        // Teks tugas
+        const teks = document.createElement("span");
+        teks.textContent = tugas.teks;
+
+        // Tombol hapus
+        const hapus = document.createElement("button");
+        hapus.textContent = "🗑️";
+        hapus.className = "tombol-hapus";
+        hapus.onclick = function () {
+          hapusTugas(nomor);
+        };
+
+        // Masukkan semuanya ke dalam <li>, lalu <li> ke dalam <ul>
+        li.appendChild(centang);
+        li.appendChild(teks);
+        li.appendChild(hapus);
+        daftarTugas.appendChild(li);
+      });
+
+      perbaruiInfo();
+    }
+
+    // ===== 5. TAMBAH TUGAS =====
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();  // cegah halaman reload saat form dikirim
+
+      const teksBaru = inputTugas.value.trim();  // trim = buang spasi di awal/akhir
+      if (teksBaru === "") {
+        return;  // jangan tambah tugas kosong
+      }
+
+      semuaTugas.push({ teks: teksBaru, selesai: false });
+      inputTugas.value = "";  // kosongkan input lagi
+      simpan();
+      tampilkan();
+    });
+
+    // ===== 6. CENTANG / BATAL CENTANG =====
+    function ubahStatus(nomor) {
+      // ! artinya kebalikan: true jadi false, false jadi true
+      semuaTugas[nomor].selesai = !semuaTugas[nomor].selesai;
+      simpan();
+      tampilkan();
+    }
+
+    // ===== 7. HAPUS TUGAS =====
+    function hapusTugas(nomor) {
+      // splice(nomor, 1) = buang 1 item di posisi "nomor"
+      semuaTugas.splice(nomor, 1);
+      simpan();
+      tampilkan();
+    }
+
+    // ===== 8. INFO JUMLAH TUGAS =====
+    function perbaruiInfo() {
+      if (semuaTugas.length === 0) {
+        info.textContent = "Belum ada tugas. Yuk tambahkan! 🎯";
+        return;
+      }
+
+      // filter = ambil hanya tugas yang belum selesai
+      const sisa = semuaTugas.filter(function (t) {
+        return !t.selesai;
+      }).length;
+
+      info.textContent = sisa + " dari " + semuaTugas.length + " tugas belum selesai";
+    }
+
+    // ===== 9. JALANKAN SAAT HALAMAN DIBUKA =====
+    tampilkan();
+  </script>
+
+</body>
+</html>
