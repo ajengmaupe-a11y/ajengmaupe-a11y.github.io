@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan dasar halaman -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portofolio - Ambo Ajeng</title>
+
+  <style>
+    /* ===== RESET & DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      display: flex;                   /* Flexbox: susun ke samping */
+      justify-content: space-between;  /* logo kiri, menu kanan */
+      align-items: center;
+      padding: 20px 8%;
+      background: #1e293b;
+      position: sticky;                /* navbar tetap di atas saat scroll */
+      top: 0;
+    }
+
+    nav .logo {
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 25px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      color: #38bdf8;
+    }
+
+    /* ===== HERO (bagian pembuka) ===== */
+    .hero {
+      min-height: 90vh;                /* hampir setinggi layar */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 8%;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: white;
+    }
+
+    .hero h1 {
+      font-size: 48px;
+    }
+
+    .hero span {
+      color: #38bdf8;
+    }
+
+    .hero p {
+      font-size: 20px;
+      margin: 15px 0 30px;
+    }
+
+    .tombol {
+      background: #38bdf8;
+      color: #0f172a;
+      padding: 12px 30px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .tombol:hover {
+      background: white;
+    }
+
+    /* ===== SECTION UMUM ===== */
+    section {
+      padding: 80px 8%;
+    }
+
+    section h2 {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 40px;
+    }
+
+    /* ===== SKILL ===== */
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;                 /* turun ke baris baru jika penuh */
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .skill-list span {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 10px 20px;
+      border-radius: 20px;
+    }
+
+    /* ===== PROYEK ===== */
+    #proyek {
+      background: #f1f5f9;
+    }
+
+    .grid-proyek {
+      display: grid;                   /* CSS Grid: susun seperti tabel */
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+
+    .kartu {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s;
+    }
+
+    .kartu:hover {
+      transform: translateY(-8px);     /* kartu naik sedikit saat disentuh */
+    }
+
+    .kartu h3 {
+      margin-bottom: 10px;
+      color: #1e40af;
+    }
+
+    /* ===== KONTAK & FOOTER ===== */
+    #kontak {
+      text-align: center;
+    }
+
+    #kontak p {
+      margin-bottom: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #1e293b;
+      color: white;
+    }
+
+    /* ===== RESPONSIVE (layar HP) ===== */
+    @media (max-width: 600px) {
+      nav ul {
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .hero h1 {
+        font-size: 32px;
+      }
+
+      .hero p {
+        font-size: 16px;
+      }
+    }
+    /* ===== KARTU YANG BISA DIKLIK ===== */
+    a.kartu {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .coba {
+      display: inline-block;
+      margin-top: 15px;
+      color: #38bdf8;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">Ambo Ajeng</div>
+    <ul>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="#proyek">Proyek</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>Halo, saya <span>Ambo Ajeng</span></h1>
+    <p>Web Developer Pemula yang suka belajar hal baru</p>
+    <a href="#proyek" class="tombol">Lihat Proyek Saya</a>
+  </header>
+
+  <!-- TENTANG SAYA -->
+  <section id="tentang">
+    <h2>Tentang Saya</h2>
+    <p style="text-align: center; max-width: 600px; margin: 0 auto 30px;">
+      Ceritakan sedikit tentang dirimu di sini: dari mana asalmu,
+      sedang belajar apa, dan apa tujuanmu sebagai developer.
+    </p>
+    <div class="skill-list">
+      <span>HTML</span>
+      <span>CSS</span>
+      <span>JavaScript</span>
+      <span>Git</span>
+    </div>
+  </section>
+
+  <!-- PROYEK -->
+  <section id="proyek">
+    <h2>Proyek Saya</h2>
+    <div class="grid-proyek">
+      <div class="kartu">
+        <h3>Web Portofolio</h3>
+        <p>Website pribadi pertama saya, dibuat dengan HTML dan CSS.</p>
+      </div>
+      <a href="todo-list.html" class="kartu">
+        <h3>To-Do List</h3>
+        <p>Aplikasi daftar tugas sederhana menggunakan JavaScript.</p>
+        <span class="coba">Coba sekarang →</span>
+      </a>
+      <a href="kalkulator.html" class="kartu">
+        <h3>Kalkulator</h3>
+        <p>Kalkulator sederhana untuk latihan logika JavaScript.</p>
+        <span class="coba">Coba sekarang →</span>
+      </a>
+      <a href="kuis.html" class="kartu">
+        <h3>Kuis Web Developer</h3>
+        <p>Kuis pilihan ganda untuk menguji pengetahuan dasar web.</p>
+        <span class="coba">Coba sekarang →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- KONTAK -->
+  <section id="kontak">
+    <h2>Hubungi Saya</h2>
+    <p>Tertarik bekerja sama? Kirim pesan ke saya!</p>
+    <a href="mailto:emailkamu@gmail.com" class="tombol">Kirim Email</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2026 Ambo Ajeng. Dibuat dengan HTML &amp; CSS.</p>
+  </footer>
+
+</body>
+</html>
