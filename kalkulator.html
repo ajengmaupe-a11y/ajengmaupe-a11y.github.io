@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Sederhana</title>
+
+  <style>
+    /* ===== DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;                  /* untuk menaruh kalkulator di tengah */
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    /* ===== BADAN KALKULATOR ===== */
+    .kalkulator {
+      width: 320px;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ===== LAYAR ===== */
+    .layar {
+      background: #0f172a;
+      color: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 90px;
+    }
+
+    .layar .riwayat {
+      color: #94a3b8;
+      font-size: 16px;
+      min-height: 20px;
+    }
+
+    .layar .hasil {
+      font-size: 36px;
+      word-wrap: break-word;          /* angka panjang turun ke baris baru */
+    }
+
+    /* ===== TOMBOL ===== */
+    .tombol-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);   /* 4 kolom sama lebar */
+      gap: 12px;
+    }
+
+    button {
+      padding: 20px 0;
+      font-size: 22px;
+      border: none;
+      border-radius: 12px;
+      background: #334155;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.95);         /* efek ditekan */
+    }
+
+    .operator {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .hapus {
+      background: #f87171;
+    }
+
+    .sama-dengan {
+      background: #22c55e;
+      grid-column: span 2;            /* tombol "=" selebar 2 kolom */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kalkulator">
+    <!-- Layar: riwayat di atas, angka utama di bawah -->
+    <div class="layar">
+      <div class="riwayat" id="riwayat"></div>
+      <div class="hasil" id="hasil">0</div>
+    </div>
+
+    <!-- Tombol-tombol. onclick = fungsi JS yang dipanggil saat diklik -->
+    <div class="tombol-grid">
+      <button class="hapus" onclick="hapusSemua()">C</button>
+      <button class="hapus" onclick="hapusSatu()">⌫</button>
+      <button class="operator" onclick="pilihOperator('%')">%</button>
+      <button class="operator" onclick="pilihOperator('/')">÷</button>
+
+      <button onclick="tambahAngka('7')">7</button>
+      <button onclick="tambahAngka('8')">8</button>
+      <button onclick="tambahAngka('9')">9</button>
+      <button class="operator" onclick="pilihOperator('*')">×</button>
+
+      <button onclick="tambahAngka('4')">4</button>
+      <button onclick="tambahAngka('5')">5</button>
+      <button onclick="tambahAngka('6')">6</button>
+      <button class="operator" onclick="pilihOperator('-')">−</button>
+
+      <button onclick="tambahAngka('1')">1</button>
+      <button onclick="tambahAngka('2')">2</button>
+      <button onclick="tambahAngka('3')">3</button>
+      <button class="operator" onclick="pilihOperator('+')">+</button>
+
+      <button onclick="tambahAngka('0')">0</button>
+      <button onclick="tambahAngka('.')">.</button>
+      <button class="sama-dengan" onclick="hitung()">=</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 1. VARIABEL PENYIMPAN DATA =====
+    let angkaSekarang = "0";     // angka yang sedang diketik
+    let angkaSebelumnya = "";    // angka pertama sebelum operator dipilih
+    let operator = "";           // +, -, *, /, atau %
+
+    // Ambil elemen layar dari HTML supaya bisa diubah isinya
+    const layarHasil = document.getElementById("hasil");
+    const layarRiwayat = document.getElementById("riwayat");
+
+    // Simbol yang ditampilkan di layar (lebih enak dibaca)
+    const simbol = { "+": "+", "-": "−", "*": "×", "/": "÷", "%": "%" };
+
+    // ===== 2. MEMPERBARUI TAMPILAN LAYAR =====
+    function perbaruiLayar() {
+      layarHasil.textContent = angkaSekarang;
+
+      if (operator !== "") {
+        layarRiwayat.textContent = angkaSebelumnya + " " + simbol[operator];
+      } else {
+        layarRiwayat.textContent = "";
+      }
+    }
+
+    // ===== 3. MENAMBAH ANGKA =====
+    function tambahAngka(angka) {
+      // Cegah titik desimal dobel, misalnya "3..5"
+      if (angka === "." && angkaSekarang.includes(".")) {
+        return;
+      }
+
+      // Kalau layar masih "0", ganti dengan angka baru (kecuali titik)
+      if (angkaSekarang === "0" && angka !== ".") {
+        angkaSekarang = angka;
+      } else {
+        angkaSekarang = angkaSekarang + angka;
+      }
+
+      perbaruiLayar();
+    }
+
+    // ===== 4. MEMILIH OPERATOR =====
+    function pilihOperator(op) {
+      // Kalau sudah ada operator sebelumnya, hitung dulu hasilnya.
+      // Contoh: 2 + 3 lalu tekan × → jadi 5 ×
+      if (operator !== "") {
+        hitung();
+      }
+
+      angkaSebelumnya = angkaSekarang;
+      operator = op;
+      angkaSekarang = "0";
+      perbaruiLayar();
+    }
+
+    // ===== 5. MENGHITUNG HASIL =====
+    function hitung() {
+      if (operator === "") {
+        return; // belum ada operator, tidak ada yang dihitung
+      }
+
+      // Ubah teks menjadi angka sungguhan
+      const a = parseFloat(angkaSebelumnya);
+      const b = parseFloat(angkaSekarang);
+      let hasil;
+
+      // Pilih rumus sesuai operator
+      if (operator === "+") {
+        hasil = a + b;
+      } else if (operator === "-") {
+        hasil = a - b;
+      } else if (operator === "*") {
+        hasil = a * b;
+      } else if (operator === "/") {
+        if (b === 0) {
+          alert("Tidak bisa dibagi dengan 0!");
+          hapusSemua();
+          return;
+        }
+        hasil = a / b;
+      } else if (operator === "%") {
+        hasil = a % b;   // sisa bagi, contoh: 10 % 3 = 1
+      }
+
+      // Bulatkan supaya tidak muncul 0.1 + 0.2 = 0.30000000000000004
+      hasil = Math.round(hasil * 100000000) / 100000000;
+
+      angkaSekarang = hasil.toString();
+      angkaSebelumnya = "";
+      operator = "";
+      perbaruiLayar();
+    }
+
+    // ===== 6. TOMBOL HAPUS =====
+    function hapusSemua() {
+      angkaSekarang = "0";
+      angkaSebelumnya = "";
+      operator = "";
+      perbaruiLayar();
+    }
+
+    function hapusSatu() {
+      // slice(0, -1) = buang 1 karakter terakhir
+      angkaSekarang = angkaSekarang.slice(0, -1);
+
+      if (angkaSekarang === "" || angkaSekarang === "-") {
+        angkaSekarang = "0";
+      }
+      perbaruiLayar();
+    }
+  </script>
+
+</body>
+</html>
