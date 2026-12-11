@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Cuaca</title>
+
+  <style>
+    /* ===== DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    .wadah {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .kembali {
+      color: #1e40af;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 15px 0 20px;
+      color: #1e293b;
+    }
+
+    /* ===== FORM CARI KOTA ===== */
+    .form-cari {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-cari input {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .form-cari input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    .form-cari button,
+    .tombol-lokasi {
+      padding: 12px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #1e40af;
+      color: white;
+      cursor: pointer;
+    }
+
+    .tombol-lokasi {
+      width: 100%;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-bottom: 20px;
+    }
+
+    /* ===== PESAN STATUS (loading / error) ===== */
+    .status {
+      text-align: center;
+      color: #64748b;
+      padding: 20px;
+    }
+
+    .status.error {
+      color: #dc2626;
+    }
+
+    .sembunyi {
+      display: none;
+    }
+
+    /* ===== CUACA SEKARANG ===== */
+    .sekarang {
+      background: linear-gradient(135deg, #1e40af, #38bdf8);
+      color: white;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .sekarang .kota {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .sekarang .ikon {
+      font-size: 70px;
+      margin: 10px 0;
+    }
+
+    .sekarang .suhu {
+      font-size: 48px;
+      font-weight: bold;
+    }
+
+    .sekarang .keterangan {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    /* ===== DETAIL (terasa, kelembapan, angin) ===== */
+    .detail {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .detail div {
+      background: #f1f5f9;
+      padding: 12px 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .detail p {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .detail strong {
+      font-size: 16px;
+      color: #1e293b;
+    }
+
+    /* ===== PRAKIRAAN 7 HARI ===== */
+    h2 {
+      font-size: 18px;
+      color: #1e293b;
+      margin: 25px 0 12px;
+    }
+
+    .hari {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .hari .nama-hari {
+      width: 90px;
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .hari .ikon-kecil {
+      font-size: 24px;
+      width: 40px;
+    }
+
+    .hari .ket-hari {
+      flex: 1;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .hari .suhu-hari {
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .hari .suhu-min {
+      color: #94a3b8;
+      font-weight: normal;
+    }
+
+    .sumber {
+      margin-top: 15px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wadah">
+    <a href="index.html" class="kembali">← Kembali ke Portofolio</a>
+    <h1>🌤️ Aplikasi Cuaca</h1>
+
+    <!-- Form cari kota -->
+    <form class="form-cari" id="formCari">
+      <input type="text" id="inputKota" placeholder="Nama kota, contoh: Makassar">
+      <button type="submit">Cari</button>
+    </form>
+    <button class="tombol-lokasi" id="tombolLokasi">📍 Pakai Lokasi Saya</button>
+
+    <!-- Pesan loading / error -->
+    <p class="status" id="status">Ketik nama kota untuk melihat cuacanya 🔍</p>
+
+    <!-- Hasil cuaca (disembunyikan sampai data siap) -->
+    <div id="hasil" class="sembunyi">
+      <div class="sekarang">
+        <div class="kota" id="namaKota"></div>
+        <div class="ikon" id="ikonSekarang"></div>
+        <div class="suhu" id="suhuSekarang"></div>
+        <div class="keterangan" id="ketSekarang"></div>
+      </div>
+
+      <div class="detail">
+        <div>
+          <p>Terasa</p>
+          <strong id="terasa"></strong>
+        </div>
+        <div>
+          <p>Kelembapan</p>
+          <strong id="kelembapan"></strong>
+        </div>
+        <div>
+          <p>Angin</p>
+          <strong id="angin"></strong>
+        </div>
+      </div>
+
+      <h2>Prakiraan 7 Hari</h2>
+      <div id="daftarHari"></div>
+
+      <p class="sumber">Data cuaca dari Open-Meteo.com</p>
+    </div>
+  </div>
+
+  <script>
+    // ===== 1. AMBIL ELEMEN =====
+    const formCari = document.getElementById("formCari");
+    const inputKota = document.getElementById("inputKota");
+    const tombolLokasi = document.getElementById("tombolLokasi");
+    const teksStatus = document.getElementById("status");
+    const hasil = document.getElementById("hasil");
+
+    // ===== 2. KAMUS KODE CUACA =====
+    // API mengirim cuaca dalam bentuk ANGKA (kode WMO).
+    // Object ini menerjemahkan angka itu menjadi ikon + keterangan.
+    const kodeCuaca = {
+      0: ["☀️", "Cerah"],
+      1: ["🌤️", "Cerah berawan"],
+      2: ["⛅", "Berawan sebagian"],
+      3: ["☁️", "Mendung"],
+      45: ["🌫️", "Berkabut"],
+      48: ["🌫️", "Kabut tebal"],
+      51: ["🌦️", "Gerimis ringan"],
+      53: ["🌦️", "Gerimis"],
+      55: ["🌧️", "Gerimis lebat"],
+      61: ["🌦️", "Hujan ringan"],
+      63: ["🌧️", "Hujan"],
+      65: ["🌧️", "Hujan lebat"],
+      80: ["🌦️", "Hujan lokal ringan"],
+      81: ["🌧️", "Hujan lokal"],
+      82: ["⛈️", "Hujan lokal lebat"],
+      95: ["⛈️", "Badai petir"],
+      96: ["⛈️", "Badai petir & es"],
+      99: ["⛈️", "Badai petir & es lebat"]
+    };
+
+    // Kalau kodenya tidak ada di kamus, pakai ikon umum
+    function terjemahkanCuaca(kode) {
+      return kodeCuaca[kode] || ["🌡️", "Cuaca tidak diketahui"];
+    }
+
+    // ===== 3. TAMPILKAN PESAN STATUS =====
+    function tampilkanStatus(pesan, error) {
+      teksStatus.textContent = pesan;
+      teksStatus.classList.remove("sembunyi");
+      if (error) {
+        teksStatus.classList.add("error");
+      } else {
+        teksStatus.classList.remove("error");
+      }
+    }
+
+    // ===== 4. CARI KOORDINAT KOTA =====
+    // API cuaca butuh koordinat (lintang & bujur), bukan nama kota.
+    // Jadi kita tanya dulu ke API "geocoding": "Makassar itu di koordinat berapa?"
+    async function cariKota(nama) {
+      const url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=id&name="
+        + encodeURIComponent(nama);   // encodeURIComponent = amankan spasi & simbol di URL
+
+      const respon = await fetch(url);     // kirim permintaan ke server API
+      const data = await respon.json();    // ubah jawaban menjadi object JavaScript
+
+      if (!data.results || data.results.length === 0) {
+        throw new Error("Kota \"" + nama + "\" tidak ditemukan. Coba cek ejaannya.");
+      }
+
+      const kota = data.results[0];
+      return {
+        nama: kota.name + (kota.country ? ", " + kota.country : ""),
+        lat: kota.latitude,
+        lon: kota.longitude
+      };
+    }
+
+    // ===== 5. AMBIL DATA CUACA =====
+    async function ambilCuaca(lat, lon) {
+      const url = "https://api.open-meteo.com/v1/forecast"
+        + "?latitude=" + lat
+        + "&longitude=" + lon
+        + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+        + "&timezone=auto";
+
+      const respon = await fetch(url);
+      if (!respon.ok) {
+        throw new Error("Gagal mengambil data cuaca. Coba lagi nanti.");
+      }
+      return await respon.json();
+    }
+
+    // ===== 6. TAMPILKAN CUACA KE LAYAR =====
+    function tampilkanCuaca(namaKota, data) {
+      const now = data.current;
+      const [ikon, keterangan] = terjemahkanCuaca(now.weather_code);
+
+      document.getElementById("namaKota").textContent = "📍 " + namaKota;
+      document.getElementById("ikonSekarang").textContent = ikon;
+      document.getElementById("suhuSekarang").textContent = Math.round(now.temperature_2m) + "°C";
+      document.getElementById("ketSekarang").textContent = keterangan;
+      document.getElementById("terasa").textContent = Math.round(now.apparent_temperature) + "°C";
+      document.getElementById("kelembapan").textContent = now.relative_humidity_2m + "%";
+      document.getElementById("angin").textContent = Math.round(now.wind_speed_10m) + " km/j";
+
+      // Prakiraan 7 hari
+      const daftarHari = document.getElementById("daftarHari");
+      daftarHari.innerHTML = "";
+      const daily = data.daily;
+
+      daily.time.forEach(function (tanggal, i) {
+        const [ikonHari, ketHari] = terjemahkanCuaca(daily.weather_code[i]);
+
+        // Hari pertama = "Hari ini", sisanya nama hari (Senin, Selasa, ...)
+        let namaHari;
+        if (i === 0) {
+          namaHari = "Hari ini";
+        } else {
+          namaHari = new Date(tanggal + "T00:00").toLocaleDateString("id-ID", { weekday: "long" });
+        }
+
+        const baris = document.createElement("div");
+        baris.className = "hari";
+
+        const elNama = document.createElement("span");
+        elNama.className = "nama-hari";
+        elNama.textContent = namaHari;
+
+        const elIkon = document.createElement("span");
+        elIkon.className = "ikon-kecil";
+        elIkon.textContent = ikonHari;
+
+        const elKet = document.createElement("span");
+        elKet.className = "ket-hari";
+        elKet.textContent = ketHari;
+
+        const elSuhu = document.createElement("span");
+        elSuhu.className = "suhu-hari";
+        elSuhu.textContent = Math.round(daily.temperature_2m_max[i]) + "° ";
+
+        const elMin = document.createElement("span");
+        elMin.className = "suhu-min";
+        elMin.textContent = Math.round(daily.temperature_2m_min[i]) + "°";
+        elSuhu.appendChild(elMin);
+
+        baris.appendChild(elNama);
+        baris.appendChild(elIkon);
+        baris.appendChild(elKet);
+        baris.appendChild(elSuhu);
+        daftarHari.appendChild(baris);
+      });
+
+      teksStatus.classList.add("sembunyi");
+      hasil.classList.remove("sembunyi");
+    }
+
+    // ===== 7. SAAT FORM DIKIRIM (CARI KOTA) =====
+    formCari.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const nama = inputKota.value.trim();
+      if (nama === "") {
+        tampilkanStatus("Ketik nama kota dulu ya 🙂", true);
+        return;
+      }
+
+      hasil.classList.add("sembunyi");
+      tampilkanStatus("Mencari cuaca di " + nama + "... ⏳");
+
+      // try...catch = coba jalankan, kalau ada error tangkap dan tampilkan pesannya
+      try {
+        const kota = await cariKota(nama);
+        const data = await ambilCuaca(kota.lat, kota.lon);
+        tampilkanCuaca(kota.nama, data);
+      } catch (err) {
+        tampilkanStatus(err.message || "Terjadi kesalahan. Cek koneksi internetmu.", true);
+      }
+    });
+
+    // ===== 8. PAKAI LOKASI PERANGKAT =====
+    tombolLokasi.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        tampilkanStatus("Browser ini tidak mendukung fitur lokasi.", true);
+        return;
+      }
+
+      hasil.classList.add("sembunyi");
+      tampilkanStatus("Meminta izin lokasi... 📍");
+
+      // Browser akan bertanya ke pengguna: "Izinkan akses lokasi?"
+      navigator.geolocation.getCurrentPosition(
+        async function (posisi) {
+          try {
+            const lat = posisi.coords.latitude;
+            const lon = posisi.coords.longitude;
+            tampilkanStatus("Mengambil cuaca di lokasimu... ⏳");
+            const data = await ambilCuaca(lat, lon);
+            tampilkanCuaca("Lokasi saya", data);
+          } catch (err) {
+            tampilkanStatus(err.message, true);
+          }
+        },
+        function () {
+          tampilkanStatus("Izin lokasi ditolak. Silakan cari nama kota saja.", true);
+        }
+      );
+    });
+  </script>
+
+</body>
+</html>
