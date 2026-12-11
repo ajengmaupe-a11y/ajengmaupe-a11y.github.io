@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Batu Gunting Kertas</title>
+
+  <style>
+    /* ===== DASAR ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+    }
+
+    .wadah {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .kembali {
+      display: block;
+      text-align: left;
+      color: #1e40af;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 15px 0 5px;
+      color: #1e293b;
+    }
+
+    .sub {
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    /* ===== PAPAN SKOR ===== */
+    .skor {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .skor div {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .skor p {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .skor strong {
+      font-size: 28px;
+      color: #1e293b;
+    }
+
+    /* ===== ARENA (pilihan kamu vs komputer) ===== */
+    .arena {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .pemain p {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .tangan {
+      font-size: 70px;
+      width: 110px;
+      height: 110px;
+      line-height: 110px;
+      background: #f8fafc;
+      border-radius: 50%;
+      margin: 0 auto;
+    }
+
+    .vs {
+      font-size: 22px;
+      font-weight: bold;
+      color: #94a3b8;
+    }
+
+    /* Animasi goyang saat "suit!" */
+    .goyang {
+      animation: goyang 0.15s ease-in-out 4 alternate;
+    }
+
+    @keyframes goyang {
+      from { transform: translateY(0); }
+      to { transform: translateY(-15px); }
+    }
+
+    /* ===== HASIL ===== */
+    .hasil {
+      font-size: 22px;
+      font-weight: bold;
+      min-height: 32px;
+      margin-bottom: 20px;
+    }
+
+    .menang { color: #16a34a; }
+    .kalah  { color: #dc2626; }
+    .seri   { color: #ca8a04; }
+
+    /* ===== TOMBOL PILIHAN ===== */
+    .pilihan {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pilihan button {
+      width: 90px;
+      padding: 12px 0;
+      font-size: 40px;
+      background: #e0f2fe;
+      border: 3px solid transparent;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+
+    .pilihan button:hover {
+      border-color: #38bdf8;
+    }
+
+    .pilihan button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .pilihan span {
+      display: block;
+      font-size: 13px;
+      color: #0369a1;
+      margin-top: 4px;
+    }
+
+    .reset {
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wadah">
+    <a href="index.html" class="kembali">← Kembali ke Portofolio</a>
+    <h1>✊✌️✋ Suit!</h1>
+    <p class="sub">Batu, Gunting, Kertas melawan komputer</p>
+
+    <!-- Papan skor -->
+    <div class="skor">
+      <div><p>Kamu</p><strong id="skorKamu">0</strong></div>
+      <div><p>Seri</p><strong id="skorSeri">0</strong></div>
+      <div><p>Komputer</p><strong id="skorKomputer">0</strong></div>
+    </div>
+
+    <!-- Arena -->
+    <div class="arena">
+      <div class="pemain">
+        <p>Kamu</p>
+        <div class="tangan" id="tanganKamu">❔</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="pemain">
+        <p>Komputer</p>
+        <div class="tangan" id="tanganKomputer">❔</div>
+      </div>
+    </div>
+
+    <div class="hasil" id="hasil">Pilih salah satu! 👇</div>
+
+    <!-- Tombol pilihan -->
+    <div class="pilihan">
+      <button onclick="main('batu')">✊<span>Batu</span></button>
+      <button onclick="main('gunting')">✌️<span>Gunting</span></button>
+      <button onclick="main('kertas')">✋<span>Kertas</span></button>
+    </div>
+
+    <button class="reset" onclick="resetSkor()">🔄 Reset Skor</button>
+  </div>
+
+  <script>
+    // ===== 1. DATA PILIHAN =====
+    const ikon = {
+      batu: "✊",
+      gunting: "✌️",
+      kertas: "✋"
+    };
+
+    // Aturan: siapa mengalahkan siapa
+    // batu menang lawan gunting, gunting menang lawan kertas, kertas menang lawan batu
+    const mengalahkan = {
+      batu: "gunting",
+      gunting: "kertas",
+      kertas: "batu"
+    };
+
+    // ===== 2. SKOR (diambil dari localStorage kalau ada) =====
+    let skor = JSON.parse(localStorage.getItem("skorSuit")) || { kamu: 0, seri: 0, komputer: 0 };
+
+    const tanganKamu = document.getElementById("tanganKamu");
+    const tanganKomputer = document.getElementById("tanganKomputer");
+    const teksHasil = document.getElementById("hasil");
+    const semuaTombol = document.querySelectorAll(".pilihan button");
+
+    function tampilkanSkor() {
+      document.getElementById("skorKamu").textContent = skor.kamu;
+      document.getElementById("skorSeri").textContent = skor.seri;
+      document.getElementById("skorKomputer").textContent = skor.komputer;
+      localStorage.setItem("skorSuit", JSON.stringify(skor));
+    }
+
+    // ===== 3. KOMPUTER MEMILIH SECARA ACAK =====
+    function pilihanKomputer() {
+      const daftar = ["batu", "gunting", "kertas"];
+      // Math.random() = angka acak 0 sampai 0.999...
+      // dikali 3 lalu dibulatkan ke bawah → 0, 1, atau 2
+      const acak = Math.floor(Math.random() * 3);
+      return daftar[acak];
+    }
+
+    // ===== 4. MAIN SATU RONDE =====
+    function main(pilihanKamu) {
+      const komputer = pilihanKomputer();
+
+      // Kunci tombol selama animasi supaya tidak diklik berkali-kali
+      semuaTombol.forEach(function (t) { t.disabled = true; });
+
+      // Animasi "suit": kedua tangan jadi batu lalu bergoyang
+      tanganKamu.textContent = "✊";
+      tanganKomputer.textContent = "✊";
+      tanganKamu.classList.add("goyang");
+      tanganKomputer.classList.add("goyang");
+      teksHasil.textContent = "Suit... 🤜🤛";
+      teksHasil.className = "hasil";
+
+      // setTimeout = jalankan kode SETELAH jeda waktu (dalam milidetik)
+      setTimeout(function () {
+        tanganKamu.classList.remove("goyang");
+        tanganKomputer.classList.remove("goyang");
+
+        tanganKamu.textContent = ikon[pilihanKamu];
+        tanganKomputer.textContent = ikon[komputer];
+
+        // Tentukan pemenang
+        if (pilihanKamu === komputer) {
+          skor.seri++;
+          teksHasil.textContent = "Seri! 🤝";
+          teksHasil.classList.add("seri");
+        } else if (mengalahkan[pilihanKamu] === komputer) {
+          skor.kamu++;
+          teksHasil.textContent = "Kamu menang! 🎉";
+          teksHasil.classList.add("menang");
+        } else {
+          skor.komputer++;
+          teksHasil.textContent = "Kamu kalah! 😅";
+          teksHasil.classList.add("kalah");
+        }
+
+        tampilkanSkor();
+        semuaTombol.forEach(function (t) { t.disabled = false; });
+      }, 700);
+    }
+
+    // ===== 5. RESET SKOR =====
+    function resetSkor() {
+      skor = { kamu: 0, seri: 0, komputer: 0 };
+      tampilkanSkor();
+      tanganKamu.textContent = "❔";
+      tanganKomputer.textContent = "❔";
+      teksHasil.textContent = "Pilih salah satu! 👇";
+      teksHasil.className = "hasil";
+    }
+
+    // ===== 6. MULAI =====
+    tampilkanSkor();
+  </script>
+
+</body>
+</html>
